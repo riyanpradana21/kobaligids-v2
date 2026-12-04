@@ -80,7 +80,9 @@ Route::prefix('admin')->name('admin.')->middleware(['inertia'])->group(function 
 
         // Core Content CRUD
         Route::resource('destinations', AdminDestinationController::class)->except(['show']);
+        Route::post('destinations/{destination}/sync-rating', [AdminDestinationController::class, 'syncRating'])->name('destinations.sync-rating');
         Route::resource('culture-arts', AdminCultureArtController::class)->except(['show']);
+        Route::post('culture-arts/{cultureArt}/sync-rating', [AdminCultureArtController::class, 'syncRating'])->name('culture-arts.sync-rating');
         Route::resource('articles', AdminArticleController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show', 'create', 'edit']);
         Route::resource('tags', TagController::class)->except(['show', 'create', 'edit']);

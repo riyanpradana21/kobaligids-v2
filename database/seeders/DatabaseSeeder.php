@@ -804,5 +804,7 @@ class DatabaseSeeder extends Seeder
         foreach ($settings as $st) {
             WebsiteSetting::updateOrCreate(['key' => $st['key']], $st);
         }
+
+        $this->call(RichTourismDataSeeder::class);
     }
 }

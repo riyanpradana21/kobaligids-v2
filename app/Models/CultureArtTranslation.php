@@ -22,8 +22,18 @@ class CultureArtTranslation extends Model
         'historical_background',
         'cultural_meaning',
         'traditional_practice',
+        'location_details',
+        'event_details',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'location_details' => 'array',
+            'event_details' => 'array',
+        ];
+    }
 
     protected static function booted()
     {

@@ -17,6 +17,7 @@ class CultureArt extends Model
         'slug',
         'category_id',
         'cultural_region',
+        'location_details',
         'featured_image',
         'introduction',
         'full_content',
@@ -24,7 +25,14 @@ class CultureArt extends Model
         'cultural_meaning',
         'traditional_practice',
         'references_sources',
+        'event_details',
         'is_featured',
+        'rating',
+        'review_count',
+        'rating_source',
+        'google_place_id',
+        'google_maps_url',
+        'is_recommended',
         'status',
         'sort_order',
         'view_count',
@@ -34,6 +42,11 @@ class CultureArt extends Model
     {
         return [
             'is_featured' => 'boolean',
+            'is_recommended' => 'boolean',
+            'rating' => 'float',
+            'review_count' => 'integer',
+            'location_details' => 'array',
+            'event_details' => 'array',
             'sort_order' => 'integer',
             'view_count' => 'integer',
         ];
@@ -82,6 +95,59 @@ class CultureArt extends Model
         return $trans && !empty($trans->full_content) ? $trans->full_content : $this->full_content;
     }
 
+    public function getLocalizedShortDescriptionAttribute(): ?string
+    {
+        return $this->localized_introduction;
+    }
+
+    public function getLocalizedFullDescriptionAttribute(): ?string
+    {
+        return $this->localized_full_content;
+    }
+
+    public function getLocalizedHistoricalBackgroundAttribute(): ?string
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->historical_background) ? $trans->historical_background : $this->historical_background;
+    }
+
+    public function getLocalizedCulturalMeaningAttribute(): ?string
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->cultural_meaning) ? $trans->cultural_meaning : $this->cultural_meaning;
+    }
+
+    public function getLocalizedTraditionalPracticeAttribute(): ?string
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->traditional_practice) ? $trans->traditional_practice : $this->traditional_practice;
+    }
+
+    public function getLocalizedLocationDetailsAttribute(): array
+    {
+        $trans = $this->translation();
+        $base = $this->location_details ?? [];
+        $override = $trans?->location_details ?? [];
+        return array_merge($base, array_filter($override, fn ($v) => !empty($v)));
+    }
+
+    public function getLocalizedEventDetailsAttribute(): array
+    {
+        $trans = $this->translation();
+        $base = $this->event_details ?? [];
+        $override = $trans?->event_details ?? [];
+        return array_merge($base, array_filter($override, fn ($v) => !empty($v)));
+    }
+
+    public function getFormattedReviewsAttribute(): string
+    {
+        $count = (int) ($this->review_count ?? 0);
+        if ($count >= 1000) {
+            return number_format($count / 1000, 1) . 'k';
+        }
+        return (string) $count;
+    }
+
     public function getImageUrlAttribute(): string
     {
         if (empty($this->featured_image)) {
@@ -126,6 +192,14 @@ class CultureArt extends Model
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);
+    }
+
+    public function scopeRecommended($query)
+    {
+        return $query->orderByDesc('is_recommended')
+            ->orderByDesc('rating')
+            ->orderByDesc('review_count')
+            ->orderBy('sort_order');
     }
 
     public function getWhatsAppUrlAttribute(): string

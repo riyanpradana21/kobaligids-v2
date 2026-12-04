@@ -21,6 +21,8 @@ class DestinationTranslation extends Model
         'highlights',
         'things_to_know',
         'visitor_info',
+        'location_details',
+        'travel_details',
         'status',
     ];
 
@@ -30,6 +32,8 @@ class DestinationTranslation extends Model
             'highlights' => 'array',
             'things_to_know' => 'array',
             'visitor_info' => 'array',
+            'location_details' => 'array',
+            'travel_details' => 'array',
         ];
     }
 

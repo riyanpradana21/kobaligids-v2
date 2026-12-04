@@ -24,16 +24,21 @@ class DestinationController extends BasePublicController
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
         }
 
+        if ($request->boolean('recommended')) {
+            $query->where('is_recommended', true);
+        }
+
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('short_description', 'like', "%{$search}%")
-                    ->orWhere('region', 'like', "%{$search}%");
+                    ->orWhere('region', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
             });
         }
 
-        $destinations = $query->orderByDesc('is_featured')->orderBy('sort_order')->paginate(9)->withQueryString();
+        $destinations = $query->recommended()->paginate(9)->withQueryString();
         $regions = Destination::where('status', 'published')->whereNotNull('region')->distinct()->pluck('region');
         $categories = Category::where('type', 'destination')->orderBy('name')->get();
 
@@ -62,6 +67,7 @@ class DestinationController extends BasePublicController
                 $q->where('region', $destination->region)
                     ->orWhere('category_id', $destination->category_id);
             })
+            ->recommended()
             ->take(3)
             ->get();
 

@@ -17,24 +17,25 @@ class HomeController extends BasePublicController
 
         $sections = HomepageSection::active()->get()->keyBy('section_key');
 
+        // Show strictly 5 top recommended destinations on the landing page carousel
         $featuredDestinations = Destination::with(['category', 'translations'])
             ->where('status', 'published')
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->take(6)
+            ->recommended()
+            ->take(5)
             ->get();
 
-        $mapDestinations = Destination::where('status', 'published')
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
-            ->get(['id', 'name', 'slug', 'region', 'latitude', 'longitude', 'featured_image', 'short_description']);
-
+        // Show strictly 5 top recommended culture & arts items on the landing page carousel
         $cultureItems = CultureArt::with(['category', 'translations'])
             ->where('status', 'published')
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->take(4)
+            ->recommended()
+            ->take(5)
             ->get();
+
+        $topRatedDestination = $featuredDestinations->first();
+        $topRatedCulture = $cultureItems->first();
+
+        $totalDestinationsCount = Destination::where('status', 'published')->count();
+        $totalCultureCount = CultureArt::where('status', 'published')->count();
 
         $latestArticles = Article::with(['category', 'translations', 'author'])
             ->where('status', 'published')
@@ -45,8 +46,11 @@ class HomeController extends BasePublicController
         return view('public.home', [
             'sections' => $sections,
             'featuredDestinations' => $featuredDestinations,
-            'mapDestinations' => $mapDestinations,
             'cultureItems' => $cultureItems,
+            'topRatedDestination' => $topRatedDestination,
+            'topRatedCulture' => $topRatedCulture,
+            'totalDestinationsCount' => $totalDestinationsCount,
+            'totalCultureCount' => $totalCultureCount,
             'latestArticles' => $latestArticles,
             'whatsappUrl' => $this->whatsappUrl(),
         ]);

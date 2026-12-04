@@ -21,11 +21,19 @@ class Destination extends Model
         'latitude',
         'longitude',
         'address',
+        'location_details',
         'highlights',
         'things_to_know',
         'cultural_significance',
         'visitor_info',
+        'travel_details',
         'is_featured',
+        'rating',
+        'review_count',
+        'rating_source',
+        'google_place_id',
+        'google_maps_url',
+        'is_recommended',
         'status',
         'sort_order',
         'view_count',
@@ -36,9 +44,14 @@ class Destination extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'rating' => 'float',
+            'review_count' => 'integer',
+            'is_recommended' => 'boolean',
+            'location_details' => 'array',
             'highlights' => 'array',
             'things_to_know' => 'array',
             'visitor_info' => 'array',
+            'travel_details' => 'array',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
             'view_count' => 'integer',
@@ -94,6 +107,49 @@ class Destination extends Model
         return $trans && !empty($trans->cultural_significance) ? $trans->cultural_significance : $this->cultural_significance;
     }
 
+    public function getLocalizedHighlightsAttribute(): array
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->highlights) ? $trans->highlights : ($this->highlights ?? []);
+    }
+
+    public function getLocalizedThingsToKnowAttribute(): array
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->things_to_know) ? $trans->things_to_know : ($this->things_to_know ?? []);
+    }
+
+    public function getLocalizedVisitorInfoAttribute(): array
+    {
+        $trans = $this->translation();
+        return $trans && !empty($trans->visitor_info) ? $trans->visitor_info : ($this->visitor_info ?? []);
+    }
+
+    public function getLocalizedLocationDetailsAttribute(): array
+    {
+        $trans = $this->translation();
+        $base = $this->location_details ?? [];
+        $override = $trans?->location_details ?? [];
+        return array_merge($base, array_filter($override, fn ($v) => !empty($v)));
+    }
+
+    public function getLocalizedTravelDetailsAttribute(): array
+    {
+        $trans = $this->translation();
+        $base = $this->travel_details ?? [];
+        $override = $trans?->travel_details ?? [];
+        return array_merge($base, array_filter($override, fn ($v) => !empty($v)));
+    }
+
+    public function getFormattedReviewsAttribute(): string
+    {
+        $count = (int) ($this->review_count ?? 0);
+        if ($count >= 1000) {
+            return number_format($count / 1000, 1) . 'k';
+        }
+        return (string) $count;
+    }
+
     public function getImageUrlAttribute(): string
     {
         if (empty($this->featured_image)) {
@@ -143,6 +199,14 @@ class Destination extends Model
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);
+    }
+
+    public function scopeRecommended($query)
+    {
+        return $query->orderByDesc('is_recommended')
+            ->orderByDesc('rating')
+            ->orderByDesc('review_count')
+            ->orderBy('sort_order');
     }
 
     public function scopeByRegion($query, string $region)

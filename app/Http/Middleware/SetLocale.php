@@ -10,21 +10,19 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    /**
-     * Supported locales
-     */
-    public const SUPPORTED = ['en', 'id', 'nl', 'fr'];
+    public const SUPPORTED = ['en', 'nl', 'id', 'fr'];
 
-    /**
-     * Handle an incoming request.
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->segment(1);
+        $queryLocale = $request->query('lang');
+        $segmentLocale = $request->segment(1);
 
-        if (in_array($locale, self::SUPPORTED)) {
-            App::setLocale($locale);
-            Session::put('locale', $locale);
+        if ($queryLocale && in_array($queryLocale, self::SUPPORTED)) {
+            App::setLocale($queryLocale);
+            Session::put('locale', $queryLocale);
+        } elseif (in_array($segmentLocale, self::SUPPORTED)) {
+            App::setLocale($segmentLocale);
+            Session::put('locale', $segmentLocale);
         } elseif (Session::has('locale') && in_array(Session::get('locale'), self::SUPPORTED)) {
             App::setLocale(Session::get('locale'));
         } else {

@@ -20,7 +20,20 @@ class CultureController extends BasePublicController
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
         }
 
-        $items = $query->orderByDesc('is_featured')->orderBy('sort_order')->paginate(9)->withQueryString();
+        if ($request->boolean('recommended')) {
+            $query->where('is_recommended', true);
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->q;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('introduction', 'like', "%{$search}%")
+                    ->orWhere('cultural_region', 'like', "%{$search}%");
+            });
+        }
+
+        $items = $query->recommended()->paginate(9)->withQueryString();
         $categories = Category::where('type', 'culture')->orderBy('name')->get();
 
         return view('public.culture.index', [
@@ -43,6 +56,7 @@ class CultureController extends BasePublicController
         $related = CultureArt::with(['category', 'translations'])
             ->where('status', 'published')
             ->where('id', '!=', $item->id)
+            ->recommended()
             ->take(3)
             ->get();
 

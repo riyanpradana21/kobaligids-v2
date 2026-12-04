@@ -54,6 +54,34 @@ class KobaligidsTest extends TestCase
     {
         $this->get('/lang/nl')->assertRedirect();
         $this->assertEquals('nl', session('locale'));
+
+        $this->get('/')->assertStatus(200)->assertSee('Geniet van Uw Droom');
+
+        $this->get('/lang/id')->assertRedirect();
+        $this->get('/')->assertStatus(200)->assertSee('Nikmati Liburan');
+
+        $this->get('/lang/fr')->assertRedirect();
+        $this->get('/')->assertStatus(200)->assertSee('Vivez Vos Vacances');
+    }
+
+    public function test_landing_page_carousels_and_rich_details(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200)
+            ->assertViewHas('featuredDestinations', fn ($items) => $items->count() === 5)
+            ->assertViewHas('cultureItems', fn ($items) => $items->count() === 5)
+            ->assertDontSee('Explore Bali by Region')
+            ->assertDontSee('bali-home-map');
+
+        $this->get('/destinations/nusa-penida')
+            ->assertStatus(200)
+            ->assertSee('Klungkung Regency')
+            ->assertSee('Sanur Harbour');
+
+        $this->get('/culture-arts/bali-arts-festival')
+            ->assertStatus(200)
+            ->assertSee('Taman Werdhi Budaya')
+            ->assertSee('Ida Bagus Mantra');
     }
 
     public function test_analytics_tracking_endpoint(): void
@@ -102,5 +130,11 @@ class KobaligidsTest extends TestCase
         $this->get('/admin/activity-logs')->assertStatus(200);
         $this->get('/admin/settings')->assertStatus(200);
         $this->get('/admin/users')->assertStatus(200);
+
+        $dest = Destination::firstOrFail();
+        $this->post("/admin/destinations/{$dest->id}/sync-rating")->assertRedirect();
+
+        $culture = CultureArt::firstOrFail();
+        $this->post("/admin/culture-arts/{$culture->id}/sync-rating")->assertRedirect();
     }
 }
