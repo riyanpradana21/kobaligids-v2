@@ -1,0 +1,77 @@
+name: Kobaligids - Build cPanel Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3 and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, ctype, dom, fileinfo, mbstring, openssl, pdo_mysql, pdo_sqlite, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Laravel production dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install and build frontend
+        run: |
+          npm ci --include=optional --no-audit --no-fund
+          npm run build
+          test -s public/build/manifest.json
+          test -s vendor/autoload.php
+
+      - name: Package release (no secrets or user files)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kobaligids" release-assets
+          dest="$RUNNER_TEMP/kobaligids"
+          for item in artisan composer.json composer.lock app bootstrap config database lang public resources routes vendor; do
+            test -e "$item"
+            cp -a "$item" "$dest/"
+          done
+          mkdir -p "$dest/storage/app/private" "$dest/storage/app/public" \
+            "$dest/storage/framework/cache/data" "$dest/storage/framework/sessions" \
+            "$dest/storage/framework/views" "$dest/storage/logs"
+          rm -f "$dest/public/hot"
+          test ! -e "$dest/.env"
+          test ! -e "$dest/.git"
+          test ! -e "$dest/node_modules"
+          test -s "$dest/public/build/manifest.json"
+          name="kobaligids-${GITHUB_SHA:0:12}.tar.gz"
+          tar -czf "release-assets/$name" -C "$dest" .
+          ( cd release-assets && sha256sum "$name" > "$name.sha256" )
+          ( cd release-assets && sha256sum -c "$name.sha256" )
+          ls -lh release-assets
+
+      - name: Publish downloadable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="kobaligids-cpanel-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" release-assets/*.tar.gz release-assets/*.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Kobaligids cPanel build ${GITHUB_SHA:0:12}" \
+            --notes "Built via GitHub Actions. Contains no .env, credentials or uploaded content. Not deployed automatically." \
+            --prerelease
+          echo "RELEASE TAG: $tag" >> "$GITHUB_STEP_SUMMARY"
