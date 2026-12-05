@@ -43,6 +43,9 @@ class HomeController extends BasePublicController
             ->take(3)
             ->get();
 
+        $cultureVideo = $sections['culture_video'] ?? null;
+        $videoMeta = \App\Support\VideoEmbed::parse($cultureVideo?->button_url ?: 'https://www.youtube.com/watch?v=BFS9n4B_2xA');
+
         return view('public.home', [
             'sections' => $sections,
             'featuredDestinations' => $featuredDestinations,
@@ -52,6 +55,8 @@ class HomeController extends BasePublicController
             'totalDestinationsCount' => $totalDestinationsCount,
             'totalCultureCount' => $totalCultureCount,
             'latestArticles' => $latestArticles,
+            'cultureVideo' => $cultureVideo,
+            'videoMeta' => $videoMeta,
             'whatsappUrl' => $this->whatsappUrl(),
         ]);
     }

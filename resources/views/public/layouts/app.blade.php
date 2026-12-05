@@ -28,7 +28,16 @@
 
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
+    <meta name="theme-color" content="#8B5E3C">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+
+    {{-- Brand Favicon & Browser Identity --}}
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
 
     @foreach(['en', 'nl', 'id', 'fr'] as $langCode)
         <link rel="alternate" hreflang="{{ $langCode }}" href="{{ url()->current() }}?lang={{ $langCode }}">
@@ -54,7 +63,7 @@
 
     @stack('head')
 </head>
-<body class="bg-[#FDFDFD] text-slate-900 font-sans antialiased selection:bg-[#8B5E3C]/20 selection:text-slate-900"
+<body class="bg-[#FDFDFD] text-slate-900 font-sans antialiased overflow-x-hidden selection:bg-[#8B5E3C]/20 selection:text-slate-900"
       x-data="{ mobileMenu: false, searchOpen: false, langOpen: false, scrolled: false }"
       @scroll.window="scrolled = window.scrollY > 32">
 

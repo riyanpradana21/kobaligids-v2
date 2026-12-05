@@ -13,6 +13,29 @@ class RichTourismDataSeeder extends Seeder
     {
         $this->seedDestinations();
         $this->seedCultureArts();
+        $this->seedHomepageVideoSection();
+    }
+
+    private function seedHomepageVideoSection(): void
+    {
+        \App\Models\HomepageSection::updateOrCreate(
+            ['section_key' => 'culture_video'],
+            [
+                'title' => 'Bali Culture in Motion',
+                'subtitle' => 'The Living Heritage of Bali',
+                'content' => 'Step inside Bali’s ceremonial rhythms—sacred gamelan, traditional dance, Barong spirit, and living village craftsmanship.',
+                'button_text' => 'Play Cultural Film',
+                'button_url' => 'https://www.youtube.com/watch?v=BFS9n4B_2xA',
+                'image_url' => '/images/pesta-kesenian-bali-banner.jpg',
+                'settings' => [
+                    'video_title' => 'Living Traditions of Bali — Dance, Gamelan & Ceremony',
+                    'caption' => 'A glimpse into living Balinese ceremonies, classical dance, and artistic devotion.',
+                    'video_provider' => 'youtube',
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ]
+        );
     }
 
     private function seedDestinations(): void

@@ -55,13 +55,13 @@ class KobaligidsTest extends TestCase
         $this->get('/lang/nl')->assertRedirect();
         $this->assertEquals('nl', session('locale'));
 
-        $this->get('/')->assertStatus(200)->assertSee('Geniet van Uw Droom');
+        $this->get('/')->assertStatus(200)->assertSee('Ervaar Bali');
 
         $this->get('/lang/id')->assertRedirect();
-        $this->get('/')->assertStatus(200)->assertSee('Nikmati Liburan');
+        $this->get('/')->assertStatus(200)->assertSee('Rasakan Bali');
 
         $this->get('/lang/fr')->assertRedirect();
-        $this->get('/')->assertStatus(200)->assertSee('Vivez Vos Vacances');
+        $this->get('/')->assertStatus(200)->assertSee('Vivez Bali');
     }
 
     public function test_landing_page_carousels_and_rich_details(): void
@@ -71,7 +71,21 @@ class KobaligidsTest extends TestCase
             ->assertViewHas('featuredDestinations', fn ($items) => $items->count() === 5)
             ->assertViewHas('cultureItems', fn ($items) => $items->count() === 5)
             ->assertDontSee('Explore Bali by Region')
-            ->assertDontSee('bali-home-map');
+            ->assertDontSee('bali-home-map')
+            ->assertSee('hero-parallax-stage')
+            ->assertSee('culture-video')
+            ->assertSee('/favicon.svg')
+            ->assertSee('/site.webmanifest');
+
+        $this->get('/about')
+            ->assertStatus(200)
+            ->assertSee('More Than a Guide')
+            ->assertSee('Nyoman Suwastika');
+
+        $this->get('/contact')
+            ->assertStatus(200)
+            ->assertSee('Start a Conversation')
+            ->assertSee('Frequently Asked Questions');
 
         $this->get('/destinations/nusa-penida')
             ->assertStatus(200)
@@ -82,6 +96,25 @@ class KobaligidsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Taman Werdhi Budaya')
             ->assertSee('Ida Bagus Mantra');
+    }
+
+    public function test_video_embed_parser_supports_youtube_vimeo_and_mp4(): void
+    {
+        $yt = \App\Support\VideoEmbed::parse('https://www.youtube.com/watch?v=BFS9n4B_2xA');
+        $this->assertTrue($yt['valid']);
+        $this->assertEquals('youtube', $yt['provider']);
+        $this->assertStringContainsString('youtube-nocookie.com/embed/BFS9n4B_2xA', $yt['embed_url']);
+
+        $vimeo = \App\Support\VideoEmbed::parse('https://vimeo.com/123456789');
+        $this->assertTrue($vimeo['valid']);
+        $this->assertEquals('vimeo', $vimeo['provider']);
+
+        $mp4 = \App\Support\VideoEmbed::parse('https://cdn.example.com/bali-dance.mp4');
+        $this->assertTrue($mp4['valid']);
+        $this->assertEquals('mp4', $mp4['provider']);
+
+        $invalid = \App\Support\VideoEmbed::parse('javascript:alert(1)');
+        $this->assertFalse($invalid['valid']);
     }
 
     public function test_analytics_tracking_endpoint(): void

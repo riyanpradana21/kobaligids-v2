@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="kg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A67B5B"/>
+      <stop offset="50%" stop-color="#8B5E3C"/>
+      <stop offset="100%" stop-color="#5D3A1A"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#kg-grad)"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.9"/>
+  <polygon points="41.5,22.5 36.2,36.2 22.5,41.5 27.8,27.8" fill="#FFFFFF"/>
+  <circle cx="32" cy="32" r="2.6" fill="#5D3A1A"/>
+</svg>
